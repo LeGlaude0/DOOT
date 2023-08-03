@@ -2,24 +2,24 @@ import pygame
 import numpy as np
 from stuff import player, shadow, yes
 
-map = np.array([[1, 1, 1, 1, 1, 1, 1, 1, 1],
-                [1, 0, 0, 0, 0, 0, 0, 0, 1],
+map = [[1, 1, 2, 1, 2, 1, 2, 1, 1],
+                [1, 0, 0, 0, 0, 0, 0, 0, 2],
                 [1, 1, 0, 0, 0, 0, 0, 0, 1],
+                [1, 0, 0 ,0, 0, 0, 0, 0, 2],
+                [1, 1, 2, 1, 2, 0, 0, 0, 1],
+                [2, 0, 0 ,0, 0, 0, 0, 0, 2],
                 [1, 0, 0 ,0, 0, 0, 0, 0, 1],
-                [1, 1, 1, 1, 1, 0, 0, 0, 1],
-                [1, 0, 0 ,0, 0, 0, 0, 0, 1],
-                [1, 0, 0 ,0, 0, 0, 0, 0, 1],
-                [1, 0, 0 ,0, 0, 0, 0, 0, 1],
-                [1, 1, 1, 1, 1, 1, 1, 1, 1]])
+                [2, 0, 0 ,0, 0, 0, 0, 0, 2],
+                [1, 1, 2, 1, 2, 1, 2, 1, 1]]
 
 run = True
 winDim = (800, 800)
-fov = 75
+fov = 90
 rays_numb = 50
 ray_length = 300
-wall_height = 50
+wall_height = 100
 block_size = 50
-chunk_size = 5
+chunk_size = 10
 
 player_coords = [75, 75]
 
@@ -32,18 +32,17 @@ player = player(player_coords, 2, 2, 0)
 
 map_dict = {}
 
-line=0
-for i in map:
-    element=0       
-    for j in i:
-        if j == 1:
-            map_dict[(line, element)] = pygame.Rect(element*block_size, line*block_size, block_size, block_size)
-        element +=1
-    line+=1
+map_dict = {(line, element): pygame.Rect(element*block_size, line*block_size, block_size, block_size) for line in range(0, len(map)) for element in range(0, len(map[0])) if map[line][element] == 1 or map[line][element] == 2}
+
 
 while run:
+    screen.fill('black')
     clock.tick(60) # limits 60 fps
     print(clock.get_fps())
+    #temp_keys = {(player.coords[0]//block_size - chunk_size + j, player.coords[1]//block_size - chunk_size  + i): 0 for i in range(0, (chunk_size *2)) for j in range(0, (chunk_size *2))}
+    #temp_dict = {x:map_dict[x] for x in map_dict
+                                #if x in temp_keys}
+
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
             run = False
@@ -54,11 +53,17 @@ while run:
         player.change_angle(axis=1)
     if keys[pygame.K_UP] or keys[pygame.K_z] and player.hitbox(map_dict, player.future_move(1)) == False:
         player.move(axis=1)
+        if keys[pygame.K_LSHIFT] and player.hitbox(map_dict, player.future_move(1)) == False:
+            player.move(axis=1)
+
     if keys[pygame.K_DOWN] or keys[pygame.K_s] and player.hitbox(map_dict, player.future_move(-1)) == False:
         player.move(axis=-1)
 
+
     #2D test
     '''
+    screen.fill('black')
+    
     rays_angle = fov/rays_numb
 
     for r in range(0, rays_numb):
@@ -83,15 +88,16 @@ while run:
 
     pygame.draw.circle(screen, 'blue', player.coords, radius=10)
     pygame.draw.line(screen, 'blue', player.coords, (player.coords[0] + 15*np.cos(np.deg2rad(player.angle)), player.coords[1] + 15*np.sin(np.deg2rad(player.angle))), 5)
+    
     '''
 
     #3D test
 
+    rays_dict = {}
+    rays_dict_color = {}
+    
     rays_angle = fov/rays_numb
 
-    rays_dict = {}
-
-    length = (ray_length+block_size*2)//block_size
     width = winDim[1]//rays_numb
     
     for r in range(0, rays_numb):
@@ -101,18 +107,25 @@ while run:
         cos = np.cos(angle)
         sin = np.sin(angle)
 
-        map_dict = {(player.coords[0]//block_size -chunk_size + j, player.coords[1]//block_size -chunk_size + i): pygame.Rect(j*block_size, i*block_size, block_size, block_size) for j in range(0, 5)}        
+        color = [140, 140, 140]
                                     
-        for i in map_dict.values():
+        for key, i in map_dict.items():
             collision = i.clipline(player.coords, (coord_line_x, coord_line_y))
             if r not in rays_dict:
                 rays_dict[r] = (coord_line_x, coord_line_y)
+                if map[key[0]][key[1]] == 2:
+                        color = [140, 0, 0]
             if collision:
                 if np.sqrt((player.coords[0] - collision[0][0])**2 + (player.coords[1] - collision[0][1])**2) < np.sqrt((player.coords[0] - rays_dict[r][0])**2 + (player.coords[1] - rays_dict[r][1])**2):
+                    if map[key[0]][key[1]] == 2:
+                        color = [140, 0, 0]
                     rays_dict[r] = collision[0]
 
-        pygame.draw.rect(screen, shadow([140, 140, 140], np.sqrt((player.coords[0] - rays_dict[r][0])**2 + (player.coords[1] - rays_dict[r][1])**2), block_size), (r*width, 0, r*width + width, winDim[0]))
+        dist = np.sqrt((player.coords[0] - rays_dict[r][0])**2 + (player.coords[1] - rays_dict[r][1])**2)
+        
+        pygame.draw.rect(screen, shadow(color, dist, ray_length), (r*width, wall_height, r*width + width, winDim[0]/2 + wall_height))
 
+    
     pygame.display.update()
 
 pygame.quit()
