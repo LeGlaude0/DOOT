@@ -28,7 +28,7 @@ class player():
         return False
     
 def shadow(color, distance, block_size):
-    new_color = (max(0, color[0] - ((distance*block_size)/color[0] )),max(0, color[1] - ((distance*block_size)/color[1] )),max(0, color[2] - ((distance*block_size)/color[2] )))
+    new_color = (max(0, color[0] - ((distance*block_size)/color[0]/4)),max(0, color[1] - ((distance*block_size)/color[1]/4)),max(0, color[2] - ((distance*block_size)/color[2]/4)))
     
     return tuple(new_color)
 
