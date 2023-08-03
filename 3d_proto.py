@@ -19,6 +19,7 @@ rays_numb = 50
 ray_length = 300
 wall_height = 50
 block_size = 50
+chunk_size = 5
 
 player_coords = [75, 75]
 
@@ -99,31 +100,10 @@ while run:
         coord_line_y = player.coords[1] + ray_length*np.sin(angle)
         cos = np.cos(angle)
         sin = np.sin(angle)
-        '''
-        if cos >= 0 and sin >= 0:
-            temp_keys = {(player.coords[0]//block_size + j, player.coords[1]//block_size - length + i): 0 for j in yes(cos, length)
-                                                                                                        for i in yes(sin, length)}
-        elif cos <= 0 and sin >= 0:
-            temp_keys = {(player.coords[0]//block_size - length + j, player.coords[1]//block_size - length + i): 0 for j in yes(cos, length)
-                                                                                                                for i in yes(sin, length)}
 
-        elif cos <= 0 and sin <= 0:
-            temp_keys = {(player.coords[0]//block_size - length + j, player.coords[1]//block_size + i): 0 for j in yes(cos, length)
-                                                                                                        for i in yes(sin, length)}
-
-        elif cos >= 0 and sin <= 0:
-            temp_keys = {(player.coords[0]//block_size + j, player.coords[1]//block_size + i): 0 for j in yes(cos, length)
-                                                                                                for i in yes(sin, length)}
-        '''
-
-
-        temp_keys = {(player.coords[0]//block_size - length + j, player.coords[1]//block_size - length + i): 0 for i in range(0, (length*2)) for j in range(0, (length*2))}
-        
-
-        temp_dict = {x:map_dict[x] for x in map_dict
-                                    if x in temp_keys}
+        map_dict = {(player.coords[0]//block_size -chunk_size + j, player.coords[1]//block_size -chunk_size + i): pygame.Rect(j*block_size, i*block_size, block_size, block_size) for j in range(0, 5)}        
                                     
-        for i in temp_dict.values():
+        for i in map_dict.values():
             collision = i.clipline(player.coords, (coord_line_x, coord_line_y))
             if r not in rays_dict:
                 rays_dict[r] = (coord_line_x, coord_line_y)
