@@ -12,7 +12,7 @@ class player():
     def move(self, axis=0):
         '''Values usable for axis: -1, 0, 1\n
            Otherwise it'll break.'''
-        self.coords = [self.coords[0] + axis*self.speed*np.cos(np.deg2rad(self.angle)), self.coords[1] + axis*self.speed*np.sin(np.deg2rad(self.angle))]
+        self.coords = [int(self.coords[0] + axis*self.speed*np.cos(np.deg2rad(self.angle))), int(self.coords[1] + axis*self.speed*np.sin(np.deg2rad(self.angle)))]
         return self.coords
     
     def future_move(self, axis=0):
@@ -32,8 +32,12 @@ def shadow(color, distance, block_size):
     
     return tuple(new_color)
 
-def yes(nbr, length):
-    if nbr < 0:
-        return range(-length, 0)
-    else:
-        return(0, length)
+def verif(map, line, element):
+    try:
+        if map[line][element] == 1 or map[line][element] == 2:
+            return True
+        else:
+            return False
+    except:
+        return False
+    
