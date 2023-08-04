@@ -1,6 +1,6 @@
 import pygame
 import numpy as np
-from stuff import player, shadow, yes
+from stuff import player, shadow, verif
 
 map = [[1, 1, 2, 1, 2, 1, 2, 1, 1],
                 [1, 0, 0, 0, 0, 0, 0, 0, 2],
@@ -16,10 +16,10 @@ run = True
 winDim = (800, 800)
 fov = 90
 rays_numb = 200
-ray_length = 300
-wall_height = 250
+ray_length = 500
+wall_height = 150
 block_size = 50
-chunk_size = 10
+chunk_size = ray_length//block_size
 
 player_coords = [75, 75]
 
@@ -28,14 +28,11 @@ clock = pygame.time.Clock()
 screen = pygame.display.set_mode(winDim)
 pygame.display.set_caption('The Abyss')
     
-player = player(player_coords, 2, 2, 0)
-
-map_dict = {}
-
-map_dict = {(line, element): pygame.Rect(element*block_size, line*block_size, block_size, block_size) for line in range(0, len(map)) for element in range(0, len(map[0])) if map[line][element] == 1 or map[line][element] == 2}
-
+player = player(player_coords, 3, 2.5, 0)
 
 while run:
+    map_dict = {(line, element): pygame.Rect(element*block_size, line*block_size, block_size, block_size) for line in range(player.coords[1]//block_size-chunk_size, player.coords[1]//block_size+chunk_size) for element in range(player.coords[0]//block_size-chunk_size, player.coords[0]//block_size+chunk_size) if verif(map, line, element)}
+
     screen.fill('black')
     clock.tick(60) # limits 60 fps
     print(clock.get_fps())
@@ -91,7 +88,6 @@ while run:
     #3D test
 
     rays_dict = {}
-    rays_dict_color = {}
     
     rays_angle = fov/rays_numb
 
@@ -105,25 +101,24 @@ while run:
         sin = np.sin(angle)
 
         color = [140, 140, 140]
-                                    
+
+        if r not in rays_dict:
+                rays_dict[r] = (coord_line_x, coord_line_y)
+
         for key, i in map_dict.items():
             collision = i.clipline(player.coords, (coord_line_x, coord_line_y))
-            if r not in rays_dict:
-                rays_dict[r] = (coord_line_x, coord_line_y)
-                if map[key[0]][key[1]] == 2:
-                        color = [140, 0, 0]
             if collision:
+                #if map[key[0]][key[1]] == 2:
+                        #color = [140, 0, 0]
                 if np.sqrt((player.coords[0] - collision[0][0])**2 + (player.coords[1] - collision[0][1])**2) < np.sqrt((player.coords[0] - rays_dict[r][0])**2 + (player.coords[1] - rays_dict[r][1])**2):
-                    if map[key[0]][key[1]] == 2:
-                        color = [140, 0, 0]
                     rays_dict[r] = collision[0]
-
+        
         dist = np.sqrt((player.coords[0] - rays_dict[r][0])**2 + (player.coords[1] - rays_dict[r][1])**2)
         height_scale = ray_length/dist
         rect_height = int(wall_height*height_scale)
         vanishing_point_y = winDim[0]//2 - rect_height//2
         
-        pygame.draw.rect(screen, shadow(color, dist, ray_length), (r*width, vanishing_point_y, width, rect_height))
+        pygame.draw.rect(screen, shadow(color, dist, 150), (r*width, vanishing_point_y, width, rect_height))
     
     pygame.display.update()
 
