@@ -15,9 +15,9 @@ map = [[1, 1, 2, 1, 2, 1, 2, 1, 1],
 run = True
 winDim = (800, 800)
 fov = 90
-rays_numb = 50
+rays_numb = 200
 ray_length = 300
-wall_height = 100
+wall_height = 250
 block_size = 50
 chunk_size = 10
 
@@ -39,9 +39,6 @@ while run:
     screen.fill('black')
     clock.tick(60) # limits 60 fps
     print(clock.get_fps())
-    #temp_keys = {(player.coords[0]//block_size - chunk_size + j, player.coords[1]//block_size - chunk_size  + i): 0 for i in range(0, (chunk_size *2)) for j in range(0, (chunk_size *2))}
-    #temp_dict = {x:map_dict[x] for x in map_dict
-                                #if x in temp_keys}
 
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
@@ -122,9 +119,11 @@ while run:
                     rays_dict[r] = collision[0]
 
         dist = np.sqrt((player.coords[0] - rays_dict[r][0])**2 + (player.coords[1] - rays_dict[r][1])**2)
+        height_scale = ray_length/dist
+        rect_height = int(wall_height*height_scale)
+        vanishing_point_y = winDim[0]//2 - rect_height//2
         
-        pygame.draw.rect(screen, shadow(color, dist, ray_length), (r*width, wall_height, r*width + width, winDim[0]/2 + wall_height))
-
+        pygame.draw.rect(screen, shadow(color, dist, ray_length), (r*width, vanishing_point_y, width, rect_height))
     
     pygame.display.update()
 
